@@ -14,10 +14,14 @@ export default function About() {
                 <p className="text-lg font-semibold">{item.title}</p>
                 <p className="text-secondary">{item.place}</p>
                 <p className="text-sm text-tertiary">{item.dates}</p>
+                {item.detail && <p className="mt-2 text-secondary">{item.detail}</p>}
               </dd>
             </div>
           ))}
         </dl>
+        <a href={about.resume.href} target="_blank" rel="noreferrer" className="mt-8 inline-block text-link hover:underline">
+          {about.resume.label}
+        </a>
       </div>
     </section>
   );
