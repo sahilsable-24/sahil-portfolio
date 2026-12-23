@@ -6,7 +6,7 @@ export default function Contact() {
     <>
       <section id="contact" className="section-space scroll-mt-12">
         <div className="shell text-center">
-          <h2 className="mx-auto max-w-3xl text-4xl md:text-6xl">{contact.heading}</h2>
+          <h2 data-reveal className="mx-auto max-w-3xl text-4xl md:text-6xl">{contact.heading}</h2>
           <p className="mt-6 text-lg break-all text-secondary">{site.email}</p>
           <div className="mt-8 flex flex-wrap items-center justify-center gap-8">
             <a href={`mailto:${site.email}`} className="rounded-full bg-button px-6 py-3 text-white">

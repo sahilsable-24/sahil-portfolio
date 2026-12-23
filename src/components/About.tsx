@@ -4,7 +4,7 @@ export default function About() {
   return (
     <section id="about" className="section-space scroll-mt-12 bg-section">
       <div className="shell text-center">
-        <h2 className="text-4xl md:text-5xl">{about.heading}</h2>
+        <h2 data-reveal className="text-4xl md:text-5xl">{about.heading}</h2>
         <p className="mx-auto mt-8 max-w-2xl text-xl leading-relaxed text-secondary">{about.text}</p>
         <dl className="mx-auto mt-16 max-w-2xl divide-y divide-border border-y border-border text-left">
           {about.timeline.map((item) => (

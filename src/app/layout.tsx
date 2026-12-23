@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import { Inter } from "next/font/google";
 import { site } from "@/data/site";
 import Nav from "@/components/Nav";
+import ScrollMotion from "@/components/ScrollMotion";
 import "./globals.css";
 
 // Apple devices use San Francisco; everything else falls back to Inter.
@@ -21,7 +23,13 @@ export default function RootLayout({
 }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="en" className={`${inter.variable} antialiased`}>
-      <body><Nav />{children}</body>
+      <body>
+        <Nav />
+        {children}
+        <Suspense>
+          <ScrollMotion />
+        </Suspense>
+      </body>
     </html>
   );
 }

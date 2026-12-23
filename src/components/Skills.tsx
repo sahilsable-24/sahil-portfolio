@@ -11,11 +11,11 @@ export default function Skills() {
   const [active, setActive] = useState<Tool | null>(null);
 
   return (
-    <section id="skills" className="section-space">
+    <section id="skills" className="section-space scroll-mt-12">
       <div className="shell">
         <div className="grid items-center gap-8 md:grid-cols-[2fr_3fr]">
           <div>
-            <h2 className="text-4xl md:text-5xl">{skills.heading}</h2>
+            <h2 data-reveal className="text-4xl md:text-5xl">{skills.heading}</h2>
             <p className="mt-4 text-lg text-secondary">{skills.intro}</p>
           </div>
           <SkillOrbit active={active} />
@@ -23,7 +23,7 @@ export default function Skills() {
 
         <div className="mt-12 grid gap-10 md:grid-cols-2">
           {skills.groups.map((group) => (
-            <div key={group.title}>
+            <div key={group.title} data-group>
               <h3 className="border-b border-border pb-3 text-lg">{group.title}</h3>
               <ul className="mt-4 flex flex-wrap gap-2">
                 {group.items.map((item) => {

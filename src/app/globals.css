@@ -57,3 +57,11 @@
     padding-block: 8rem;
   }
 }
+
+/* Skill groups rest in grey until you reach them */
+[data-group] :is(h3, li) {
+  transition: color 0.4s;
+}
+[data-group][data-state="rest"]:not(:hover, :focus-within) :is(h3, li) {
+  color: var(--color-tertiary);
+}

@@ -7,11 +7,11 @@ export default function Projects() {
   return (
     <section id="projects" className="section-space scroll-mt-12 bg-section">
       <div className="shell text-center">
-        <h2 className="text-4xl md:text-6xl">Things I’ve built.</h2>
+        <h2 data-reveal className="text-4xl md:text-6xl">Things I’ve built.</h2>
 
         {projects.map((project) => (
           <article key={project.slug} className="mt-24 md:mt-32">
-            <h3 className="text-[2rem] md:text-5xl">{project.name}</h3>
+            <h3 data-reveal className="text-[2rem] md:text-5xl">{project.name}</h3>
             <p className="mx-auto mt-4 max-w-xl text-lg text-secondary md:text-xl">
               {project.summary}
             </p>
@@ -29,16 +29,19 @@ export default function Projects() {
               href={`/projects/${project.slug}`}
               tabIndex={-1}
               aria-hidden="true"
-              className="group mt-10 block overflow-hidden rounded-[18px]"
+              data-shot
+              className="group mt-10 block overflow-hidden rounded-[18px] bg-surface"
             >
-              <Image
-                src={project.screenshots[0].src}
-                alt=""
-                width={1600}
-                height={1000}
-                sizes="(min-width: 1024px) 1024px, 100vw"
-                className="h-auto w-full motion-safe:transition-transform motion-safe:duration-700 motion-safe:group-hover:scale-[1.015]"
-              />
+              <div data-parallax>
+                <Image
+                  src={project.screenshots[0].src}
+                  alt=""
+                  width={1600}
+                  height={1000}
+                  sizes="(min-width: 1024px) 1024px, 100vw"
+                  className="h-auto w-full motion-safe:transition-transform motion-safe:duration-700 motion-safe:group-hover:scale-[1.015]"
+                />
+              </div>
             </Link>
           </article>
         ))}
