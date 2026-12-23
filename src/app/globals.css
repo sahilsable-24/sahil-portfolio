@@ -1,26 +1,59 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+@theme {
+  --color-background: #000000;
+  --color-section: #101012;
+  --color-surface: #161617;
+  --color-foreground: #f5f5f7;
+  --color-secondary: #a1a1a6;
+  --color-tertiary: #86868b;
+  --color-border: #2c2c2e;
+  --color-hairline: #1d1d1f;
+  --color-link: #2997ff;
+  --color-button: #0071e3;
+
+  --font-sans: -apple-system, BlinkMacSystemFont, var(--font-inter), system-ui, sans-serif;
+
+  --container-content: 64rem; /* 1024px */
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
+@layer base {
   :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+    color-scheme: dark;
+  }
+
+  body {
+    background: var(--color-background);
+    color: var(--color-foreground);
+    font-family: var(--font-sans);
+    line-height: 1.5;
+  }
+
+  h1, h2, h3 {
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    line-height: 1.1;
+    text-wrap: balance;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-link);
+    outline-offset: 3px;
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+/* Centred 1024px column with side gutters */
+@utility shell {
+  width: 100%;
+  max-width: calc(var(--container-content) + 3rem);
+  margin-inline: auto;
+  padding-inline: 1.5rem;
+}
+
+/* Vertical section rhythm: 80px on phones, 128px on desktop */
+@utility section-space {
+  padding-block: 5rem;
+  @variant md {
+    padding-block: 8rem;
+  }
 }
