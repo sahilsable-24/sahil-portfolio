@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { isPaused } from "@/lib/motion";
 
 const RINGS = 28;
 const POINTS = 110;
@@ -47,9 +48,9 @@ export default function LineOrb({
     const g = canvas?.getContext("2d");
     if (!canvas || !g) return;
 
-    const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     let width = 0, height = 0, frame = 0, last = performance.now();
-    let time = 0, age = still ? 10 : 0, turn = 0, spin = 0.006, pitch = TILT;
+    let time = 0, age = reduced ? 10 : 0, turn = 0, spin = 0.006, pitch = TILT;
     let burst = 0, burstSpeed = 0, visible = true;
     let pointer: { x: number; y: number } | null = null;
     let press: Press | null = null;
@@ -82,6 +83,13 @@ export default function LineOrb({
     const up = () => {
       if (press && !press.moved && performance.now() - press.at < 220) {
         waves.push({ x: press.x, y: press.y, age: 0 });
+        // Light the hero headline as the wave reaches it.
+        const hero = canvas.closest<HTMLElement>("[data-hero]");
+        if (hero) {
+          delete hero.dataset.lit;
+          void hero.offsetWidth; // restarts the sweep on repeat taps
+          hero.dataset.lit = "";
+        }
       }
       press = null;
     };
@@ -118,6 +126,8 @@ export default function LineOrb({
       last = now;
       if (!visible) return;
       if (canvas.clientWidth !== width || canvas.clientHeight !== height) resize();
+      const still = reduced || isPaused();
+      if (still) age = Math.max(age, 10); // never freeze a half-built sphere
       const step = dt * 60; // same speed on 60 Hz and 120 Hz screens
 
       const holding = press && !press.moved && now - press.at > 220;
@@ -142,7 +152,7 @@ export default function LineOrb({
       const size = Math.min(width, height) * 0.33 * orbScale;
       // Lines ease off before this radius, so a burst never clips at the canvas edge.
       const limit = Math.min(width, height) * 0.49;
-      const soft = limit * 0.8;
+      const soft = limit * 0.76;
       const front = layerRef.current?.(g, {
         width, height, size, time, turn, spin, burst, still, pointer, warp,
       });
@@ -181,10 +191,9 @@ export default function LineOrb({
 
           const dx = px - width / 2, dy = py - height / 2;
           const d = Math.hypot(dx, dy);
-          if (burst > 0.01 && d > soft) {
+          if (ease === 1 && d > soft) {
             const eased = soft + (limit - soft) * Math.tanh((d - soft) / (limit - soft));
-            // Fades in with the burst, so the resting shape is untouched.
-            const k = 1 + (eased / d - 1) * Math.min(1, burst * 4);
+            const k = eased / d;
             px = width / 2 + dx * k;
             py = height / 2 + dy * k;
           }

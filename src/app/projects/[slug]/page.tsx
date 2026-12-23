@@ -7,6 +7,8 @@ import { projects, type Screenshot } from "@/data/projects";
 
 type Props = { params: Promise<{ slug: string }> };
 
+export const instant = false;
+
 export function generateStaticParams() {
   return projects.map(({ slug }) => ({ slug }));
 }
@@ -14,7 +16,21 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const project = projects.find((p) => p.slug === slug);
-  return project ? { title: project.name, description: project.summary } : {};
+  if (!project) return {};
+  const { name: title, summary: description, screenshots } = project;
+  const url = `/projects/${slug}`;
+  return {
+    title,
+    description,
+    alternates: { canonical: url },
+    openGraph: {
+      type: "website",
+      url,
+      title,
+      description,
+      images: [{ url: screenshots[0].src, width: 1600, height: 1000, alt: screenshots[0].alt }],
+    },
+  };
 }
 
 function Shot({ shot, eager = false }: { shot: Screenshot; eager?: boolean }) {
@@ -24,7 +40,7 @@ function Shot({ shot, eager = false }: { shot: Screenshot; eager?: boolean }) {
       alt={shot.alt}
       width={1600}
       height={1000}
-      sizes="(min-width: 1024px) 1024px, 100vw"
+      sizes="(min-width: 1072px) 1024px, calc(100vw - 48px)"
       loading={eager ? "eager" : "lazy"}
       className="h-auto w-full rounded-[18px]"
     />
@@ -48,7 +64,7 @@ export default async function ProjectPage({ params }: Props) {
   const [cover, ...rest] = project.screenshots;
 
   return (
-    <main className="section-space">
+    <main className="section-space top-light">
       <div className="shell">
         <header className="text-center">
           <Link href="/#projects" className="text-link hover:underline">

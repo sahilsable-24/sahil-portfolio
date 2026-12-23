@@ -5,7 +5,7 @@ import { projects } from "@/data/projects";
 
 export default function Projects() {
   return (
-    <section id="projects" className="section-space scroll-mt-12 bg-section">
+    <section id="projects" className="section-space scroll-mt-12 border-t border-hairline top-light">
       <div className="shell text-center">
         <h2 data-reveal className="text-4xl md:text-6xl">Things I’ve built.</h2>
 
@@ -38,7 +38,7 @@ export default function Projects() {
                   alt=""
                   width={1600}
                   height={1000}
-                  sizes="(min-width: 1024px) 1024px, 100vw"
+                  sizes="(min-width: 1072px) 1024px, calc(100vw - 48px)"
                   className="h-auto w-full motion-safe:transition-transform motion-safe:duration-700 motion-safe:group-hover:scale-[1.015]"
                 />
               </div>

@@ -11,12 +11,12 @@ export default function Skills() {
   const [active, setActive] = useState<Tool | null>(null);
 
   return (
-    <section id="skills" className="section-space scroll-mt-12">
+    <section id="skills" className="section-space scroll-mt-12 border-t border-hairline top-light">
       <div className="shell">
         <div className="grid items-center gap-8 md:grid-cols-[2fr_3fr]">
           <div>
-            <h2 data-reveal className="text-4xl md:text-5xl">{skills.heading}</h2>
-            <p className="mt-4 text-lg text-secondary">{skills.intro}</p>
+            <h2 data-reveal className="text-4xl md:text-6xl">{skills.heading}</h2>
+            <p className="mt-4 text-lg text-secondary md:text-xl">{skills.intro}</p>
           </div>
           <SkillOrbit active={active} />
         </div>
