@@ -17,7 +17,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return project ? { title: project.name, description: project.summary } : {};
 }
 
-function Shot({ shot }: { shot: Screenshot }) {
+function Shot({ shot, eager = false }: { shot: Screenshot; eager?: boolean }) {
   return (
     <Image
       src={shot.src}
@@ -25,6 +25,7 @@ function Shot({ shot }: { shot: Screenshot }) {
       width={1600}
       height={1000}
       sizes="(min-width: 1024px) 1024px, 100vw"
+      loading={eager ? "eager" : "lazy"}
       className="h-auto w-full rounded-[18px]"
     />
   );
@@ -61,7 +62,7 @@ export default async function ProjectPage({ params }: Props) {
         </header>
 
         <div className="mt-12">
-          <Shot shot={cover} />
+          <Shot shot={cover} eager/>
         </div>
 
         <div className="mx-auto mt-16 max-w-2xl">

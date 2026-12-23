@@ -11,8 +11,36 @@ const TAU = Math.PI * 2;
 type Point = { x: number; y: number; depth: number; glow: number };
 type Press = { x: number; y: number; lastX: number; at: number; moved: boolean };
 
-export default function LineOrb({ label }: { label: string }) {
+export type OrbFrame = {
+  width: number;
+  height: number;
+  size: number; // sphere radius before effects
+  time: number;
+  turn: number;
+  spin: number;
+  burst: number;
+  still: boolean;
+  pointer: { x: number; y: number } | null;
+  warp: (x: number, y: number) => { x: number; y: number; glow: number };
+};
+
+// Draws behind the sphere, and may return a function that draws in front of it.
+export type OrbLayer = (g: CanvasRenderingContext2D, frame: OrbFrame) => void | (() => void);
+
+type Props = { label: string; layer?: OrbLayer; scale?: number; className?: string };
+
+export default function LineOrb({
+  label,
+  layer,
+  scale: orbScale = 1,
+  className = "h-85 md:h-130",
+}: Props) {
   const ref = useRef<HTMLCanvasElement>(null);
+  const layerRef = useRef(layer);
+
+  useEffect(() => {
+    layerRef.current = layer;
+  });
 
   useEffect(() => {
     const canvas = ref.current;
@@ -62,6 +90,28 @@ export default function LineOrb({ label }: { label: string }) {
       pointer = null;
     };
 
+    // Cursor push and tap shockwaves, shared by the sphere and any extra layer.
+    const warp = (x: number, y: number) => {
+      let glow = 0;
+      if (pointer && !press) {
+        const dx = x - pointer.x, dy = y - pointer.y;
+        const d = Math.hypot(dx, dy) || 1;
+        const force = Math.exp((-d * d) / 3600) * 34;
+        x += (dx / d) * force;
+        y += (dy / d) * force;
+        glow = (force / 34) * 0.7;
+      }
+      for (const w of waves) {
+        const dx = x - w.x, dy = y - w.y;
+        const d = Math.hypot(dx, dy) || 1;
+        const bump = Math.exp(-(((d - w.age * 420) / 30) ** 2)) * (1 - w.age / 1.3);
+        x += (dx / d) * bump * 30;
+        y += (dy / d) * bump * 30;
+        glow = Math.max(glow, bump * 1.6);
+      }
+      return { x, y, glow };
+    };
+
     const draw = (now: number) => {
       frame = requestAnimationFrame(draw);
       const dt = Math.min((now - last) / 1000, 0.05);
@@ -89,7 +139,13 @@ export default function LineOrb({ label }: { label: string }) {
       waves = waves.filter((w) => w.age < 1.3);
 
       g.clearRect(0, 0, width, height);
-      const size = Math.min(width, height) * 0.33;
+      const size = Math.min(width, height) * 0.33 * orbScale;
+      // Lines ease off before this radius, so a burst never clips at the canvas edge.
+      const limit = Math.min(width, height) * 0.49;
+      const soft = limit * 0.8;
+      const front = layerRef.current?.(g, {
+        width, height, size, time, turn, spin, burst, still, pointer, warp,
+      });
       const breathe = 0.5 - 0.5 * Math.cos(time * 0.7);
       const scan = still ? -10 : ((time * 0.45) % 1.6) * RINGS;
       const fast = Math.min(Math.abs(spin) * 5, 0.5);
@@ -117,27 +173,22 @@ export default function LineOrb({ label }: { label: string }) {
           const Y = y * cp + Z * sp;
           const depth = Z * cp - y * sp;
           const scale = (CAMERA / (CAMERA + depth)) * size;
-          let px = width / 2 + X * scale * ease + (1 - ease) * (j % 2 ? width : -width);
-          let py = height / 2 + Y * scale;
-          let glow = 0;
+          const bent = warp(
+            width / 2 + X * scale * ease + (1 - ease) * (j % 2 ? width : -width),
+            height / 2 + Y * scale,
+          );
+          let { x: px, y: py } = bent;
 
-          if (pointer && !press) {
-            const dx = px - pointer.x, dy = py - pointer.y;
-            const d = Math.hypot(dx, dy) || 1;
-            const force = Math.exp((-d * d) / 3600) * 34;
-            px += (dx / d) * force;
-            py += (dy / d) * force;
-            glow = (force / 34) * 0.7;
+          const dx = px - width / 2, dy = py - height / 2;
+          const d = Math.hypot(dx, dy);
+          if (burst > 0.01 && d > soft) {
+            const eased = soft + (limit - soft) * Math.tanh((d - soft) / (limit - soft));
+            // Fades in with the burst, so the resting shape is untouched.
+            const k = 1 + (eased / d - 1) * Math.min(1, burst * 4);
+            px = width / 2 + dx * k;
+            py = height / 2 + dy * k;
           }
-          for (const w of waves) {
-            const dx = px - w.x, dy = py - w.y;
-            const d = Math.hypot(dx, dy) || 1;
-            const bump = Math.exp(-(((d - w.age * 420) / 30) ** 2)) * (1 - w.age / 1.3);
-            px += (dx / d) * bump * 30;
-            py += (dy / d) * bump * 30;
-            glow = Math.max(glow, bump * 1.6);
-          }
-          points.push({ x: px, y: py, depth, glow });
+          points.push({ x: px, y: py, depth, glow: bent.glow });
         }
 
         for (let i = 0; i < POINTS; i++) {
@@ -149,11 +200,12 @@ export default function LineOrb({ label }: { label: string }) {
           g.lineTo(b.x, b.y);
           g.strokeStyle = glow > 0.25 ? "#2997ff" : "#f5f5f7";
           g.globalAlpha = Math.max(0, Math.min(1, 0.08 + near * near * 0.9 + glow * 0.4) * ease);
-          g.lineWidth = 0.4 + near * 1.8 + glow;
+          g.lineWidth = (0.4 + near * 1.8 + glow) * Math.max(0.7, orbScale);
           g.stroke();
         }
       }
       g.globalAlpha = 1;
+      front?.();
     };
 
     const observer = new IntersectionObserver(([entry]) => (visible = entry.isIntersecting));
@@ -174,14 +226,14 @@ export default function LineOrb({ label }: { label: string }) {
       canvas.removeEventListener("pointercancel", leave);
       canvas.removeEventListener("pointerleave", leave);
     };
-  }, []);
+  }, [orbScale]);
 
   return (
     <canvas
       ref={ref}
       role="img"
       aria-label={label}
-      className="block h-85 w-full cursor-pointer touch-pan-y select-none md:h-130"
+      className={`block w-full cursor-pointer touch-pan-y select-none ${className}`}
     />
   );
 }
